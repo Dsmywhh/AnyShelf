@@ -10,6 +10,7 @@ A drop shelf for macOS: drag anything to the edge of the screen and a shelf slid
 - **Appears where your cursor is**, not just in the middle of the edge
 - **Multiple shelves** — drag to a new spot for a new shelf, or back to an existing one to reuse it
 - Floats **above every app**, including full-screen apps, on every Space
+- **Liquid Glass** shelves on macOS 26+: the desktop refracts through them, and they tint and swell when you drag something over
 - Holds **files & folders** (by bookmark, so they're found even after being moved or renamed), **images** (saved as files), **text** and **links**
 - Drag items out **one by one**, or drag the stack icon to take **everything at once**
 - Double-click to open, right-click to reveal in Finder / copy / remove
@@ -53,6 +54,10 @@ The geometry test briefly shows a few shelves on screen.
 ## Notes
 
 - The UI is currently in Chinese.
+
+## Contact
+
+Questions or ideas? Open an issue, or email wanghuihao1999@gmail.com.
 
 ## License
 

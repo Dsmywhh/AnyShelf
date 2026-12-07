@@ -47,6 +47,7 @@ final class ShelfPanelController {
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
+        if #available(macOS 26, *) { panel.hasShadow = false } // the glass draws its own shadow
         panel.hidesOnDeactivate = false
         panel.animationBehavior = .utilityWindow
 

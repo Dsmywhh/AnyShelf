@@ -147,6 +147,7 @@ if args.contains("--geometry-test") {
 }
 if let i = args.firstIndex(of: "--readme-image"), i + 1 < args.count {
     MainActor.assumeIsolated {
+        GlassConfig.plainForRendering = true
         // Sample items only: stock macOS files, a generic note and a public link.
         let store = ShelfStore()
         store.addFile(URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Big Sur Coastline.heic"))

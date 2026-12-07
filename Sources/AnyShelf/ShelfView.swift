@@ -25,11 +25,7 @@ struct ShelfView: View {
         Group {
             if horizontal { row } else { column }
         }
-        .background(VisualEffect().clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous)))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(targeted ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: targeted ? 2.5 : 0.5)
-        )
+        .modifier(ShelfSurface(targeted: targeted))
         .onDrop(of: ShelfStore.dropTypes, isTargeted: $targeted) { providers in
             withAnimation(.snappy) { store.add(providers: providers) }
             return true
@@ -97,19 +93,23 @@ struct ShelfView: View {
     private var dragAll: some View {
         ZStack {
             Image(systemName: store.items.count > 1 ? "square.stack.3d.up.fill" : "tray.fill")
-                .font(.system(size: 14))
+                .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(store.items.isEmpty ? Color.secondary : Color.accentColor)
             DragAllHandle(writers: { store.items.compactMap(\.pasteboardWriter) })
         }
-        .frame(width: 24, height: 24)
+        .frame(width: 28, height: 28)
+        .glassCircle()
         .help("拖动这里，一次拿走全部")
     }
 
     private var closeButton: some View {
         Button(action: onClose) {
-            Image(systemName: "xmark.circle.fill").font(.system(size: 14)).foregroundStyle(.secondary)
+            Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary)
+                .frame(width: 28, height: 28)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .glassCircle(interactive: true)
         .help("关闭这个 Shelf（同时清空）")
     }
 
@@ -253,5 +253,44 @@ final class DragAllView: NSView, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
         [.copy, .generic, .link]
+    }
+}
+
+// MARK: - Liquid Glass
+
+/// Offscreen renders (README image) can't show glass — the window server draws it live.
+enum GlassConfig { nonisolated(unsafe) static var plainForRendering = false }
+
+/// The shelf body: Liquid Glass on macOS 26+ (the desktop refracts through it). While something is
+/// dragged over it the glass tints blue and swells slightly. Older macOS: blurred material.
+struct ShelfSurface: ViewModifier {
+    var targeted: Bool
+    private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
+    func body(content: Content) -> some View {
+        Group {
+            if #available(macOS 26, *), !GlassConfig.plainForRendering {
+                content.glassEffect(targeted ? .regular.tint(.accentColor.opacity(0.45)).interactive() : .regular.interactive(),
+                                    in: shape)
+            } else {
+                content
+                    .background(VisualEffect().clipShape(shape))
+                    .overlay(shape.strokeBorder(targeted ? Color.accentColor : Color.primary.opacity(0.08),
+                                                lineWidth: targeted ? 2.5 : 0.5))
+            }
+        }
+        .scaleEffect(targeted ? 1.03 : 1)
+        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: targeted)
+    }
+}
+
+extension View {
+    /// A small round glass button / badge.
+    @ViewBuilder func glassCircle(interactive: Bool = false) -> some View {
+        if #available(macOS 26, *), !GlassConfig.plainForRendering {
+            glassEffect(interactive ? .regular.interactive() : .regular, in: Circle())
+        } else {
+            background(Circle().fill(Color.primary.opacity(0.08)))
+        }
     }
 }
