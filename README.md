@@ -4,6 +4,20 @@
 
 A drop shelf for macOS: drag anything to the edge of the screen and a shelf slides out to hold it, so you can pick it up again later and drop it somewhere else. Native on Apple silicon.
 
+## Download
+
+Requires **macOS 15 or later on an Apple silicon Mac** (M1 or newer).
+
+1. Download **AnyShelf-0.1.zip** from the [latest release](https://github.com/Dsmywhh/AnyShelf/releases/latest), unzip it, and drag **AnyShelf.app** into **Applications**.
+2. **First launch.** AnyShelf isn't signed with a paid Apple Developer ID yet, so macOS blocks it the first time ("Apple could not verify…"). Click **Done**, open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to AnyShelf, and confirm. You only need to do this once.
+   Prefer Terminal? This does the same:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/AnyShelf.app
+   ```
+3. AnyShelf needs no special permissions.
+
+After updating to a new version you may have to allow it once more, for the same reason.
+
 ## Features
 
 - **Opens at the screen edge you drag to** — left, right or bottom (bottom shelves lay out horizontally, above the Dock)
